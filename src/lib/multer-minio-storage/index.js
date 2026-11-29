@@ -1,4 +1,3 @@
-/* eslint-disable func-names */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-console */
 const { v4: uuidv4 } = require("uuid");

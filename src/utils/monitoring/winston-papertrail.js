@@ -20,7 +20,6 @@ const net = require("net");
 const os = require("os");
 const tls = require("tls");
 const util = require("util");
-const errors = require("request-promise/errors");
 const { EventEmitter } = require("events");
 const pickBy = require("lodash/pickBy");
 const cloneDeep = require("lodash/cloneDeep");
@@ -306,7 +305,7 @@ class PapertrailTransport extends Transport {
       callback();
       return;
     }
-    if (info instanceof errors.StatusCodeError) {
+    if (info.name === "StatusCodeError") {
       // eslint-disable-next-line no-param-reassign
       info = pruneRequestPromiseStatusCodeErrors(info);
     }
