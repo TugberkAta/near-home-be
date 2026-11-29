@@ -1,30 +1,31 @@
-### To Start the DB.
+## Setup
 
-`make db-start`
+Requires Node.js, Docker and the Xest CLI:
 
-### To Initialize the DB
-
-`make db-init`
-
-### To Delete the DB
-
-`make db-wipe`
-
-### To Start API
-
-`npm start`
-
-### To Start API and Watch Changes
-
-`npm run dev`
-
-### File storage (Silo)
-
-The compose files start Silo, an S3-compatible server, on port 9100 (console on 9101).
+```bash
+npm install xest -g
+npm install
+```
 
 ### Environment
 
 `cp .env.example .env`, then set `JWT_SECRET`.
+
+## Start
+
+`xx run`
+
+Starts the Docker services and the API, and sets up the database if needed. Press Ctrl+C to stop everything.
+
+## Start fresh
+
+`xx fresh`
+
+Same as `xx run`, but **drops the database first** and recreates it from the schema, migrations and seed data.
+
+## File storage (Silo)
+
+The compose files start Silo, an S3-compatible server, on port 9100 (console on 9101).
 
 ## CRUD operations convention
 
@@ -34,5 +35,3 @@ The compose files start Silo, an S3-compatible server, on port 9100 (console on 
 | Reading Some Data  | get        | fetch  | select         |
 | Update Some Data   | put        | modify | update         |
 | Deleting Some Data | delete     | remove | delete         |
-
-[CyprusCodes.com](http://www.cypruscodes.com)
