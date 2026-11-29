@@ -1,0 +1,177 @@
+{
+  "migrations": [
+    {
+      "table": "migrations",
+      "column": "id",
+      "nullable": false,
+      "dataType": "int",
+      "columnnType": "int",
+      "columnKey": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "table": "migrations",
+      "column": "name",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(255)",
+      "columnKey": "",
+      "extra": ""
+    },
+    {
+      "table": "migrations",
+      "column": "run_on",
+      "nullable": false,
+      "dataType": "datetime",
+      "columnnType": "datetime",
+      "columnKey": "",
+      "extra": ""
+    }
+  ],
+  "password_recovery_requests": [
+    {
+      "table": "password_recovery_requests",
+      "column": "created_at",
+      "nullable": true,
+      "dataType": "datetime",
+      "columnnType": "datetime",
+      "columnKey": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "table": "password_recovery_requests",
+      "column": "expiry_date",
+      "nullable": false,
+      "dataType": "datetime",
+      "columnnType": "datetime",
+      "columnKey": "",
+      "extra": ""
+    },
+    {
+      "table": "password_recovery_requests",
+      "column": "password_recovery_request_id",
+      "nullable": false,
+      "dataType": "int",
+      "columnnType": "int",
+      "columnKey": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "table": "password_recovery_requests",
+      "column": "recovered_at",
+      "nullable": true,
+      "dataType": "datetime",
+      "columnnType": "datetime",
+      "columnKey": "",
+      "extra": ""
+    },
+    {
+      "table": "password_recovery_requests",
+      "column": "requested_email",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(150)",
+      "columnKey": "MUL",
+      "extra": "",
+      "foreignKeyTo": { "targetTable": "users", "targetColumn": "email" }
+    },
+    {
+      "table": "password_recovery_requests",
+      "column": "shortcode",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(40)",
+      "columnKey": "UNI",
+      "extra": ""
+    }
+  ],
+  "user_types": [
+    {
+      "table": "user_types",
+      "column": "user_type",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(50)",
+      "columnKey": "",
+      "extra": ""
+    },
+    {
+      "table": "user_types",
+      "column": "user_type_id",
+      "nullable": false,
+      "dataType": "int",
+      "columnnType": "int",
+      "columnKey": "PRI",
+      "extra": "auto_increment"
+    }
+  ],
+  "users": [
+    {
+      "table": "users",
+      "column": "created_at",
+      "nullable": true,
+      "dataType": "datetime",
+      "columnnType": "datetime",
+      "columnKey": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "table": "users",
+      "column": "email",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(50)",
+      "columnKey": "UNI",
+      "extra": ""
+    },
+    {
+      "table": "users",
+      "column": "first_name",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(50)",
+      "columnKey": "",
+      "extra": ""
+    },
+    {
+      "table": "users",
+      "column": "last_name",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(50)",
+      "columnKey": "",
+      "extra": ""
+    },
+    {
+      "table": "users",
+      "column": "password",
+      "nullable": false,
+      "dataType": "varchar",
+      "columnnType": "varchar(500)",
+      "columnKey": "",
+      "extra": ""
+    },
+    {
+      "table": "users",
+      "column": "user_id",
+      "nullable": false,
+      "dataType": "int",
+      "columnnType": "int",
+      "columnKey": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "table": "users",
+      "column": "user_type_id",
+      "nullable": false,
+      "dataType": "int",
+      "columnnType": "int",
+      "columnKey": "MUL",
+      "extra": "",
+      "foreignKeyTo": {
+        "targetTable": "user_types",
+        "targetColumn": "user_type_id"
+      }
+    }
+  ]
+}
