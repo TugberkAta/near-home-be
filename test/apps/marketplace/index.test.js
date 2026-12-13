@@ -37,6 +37,12 @@ const requestQuote = (listingId, values = {}) =>
     ...values
   });
 
+const accept = (quoteId, userId = PROVIDER_ID) =>
+  send("put", `/quotes/${quoteId}/acceptance`, userId, {
+    price: 49.5,
+    message: "See you then"
+  });
+
 const LISTING = {
   title: "Garden lights",
   description: "Outdoor lighting",
@@ -179,5 +185,135 @@ safeDescribe("#Search and listings", () => {
     expect((await send("post", url, 3, body)).statusCode).to.equal(201);
     expect((await send("post", url, 6, body)).statusCode).to.equal(409);
     expect((await send("post", url, 2, {})).statusCode).to.equal(400);
+  });
+});
+
+safeDescribe("#Quotes, bookings and reviews", () => {
+  it("should refuse requests outside the weekly hours or in the past", async () => {
+    const sunday = await requestQuote(1, { date: dateOn(6) });
+    expect(sunday.body.code).to.equal("outside_hours");
+    const late = await requestQuote(1, {
+      startTime: "17:00",
+      endTime: "19:00"
+    });
+    expect(late.body.code).to.equal("outside_hours");
+    const past = await requestQuote(1, { date: "2020-01-06" });
+    expect(past.body.code).to.equal("past");
+    const reversed = await requestQuote(1, { endTime: "09:00" });
+    expect(reversed.statusCode).to.equal(400);
+    const fake = await requestQuote(1, { date: "2030-02-31" });
+    expect(fake.statusCode).to.equal(400);
+  });
+
+  it("should turn an accepted quote into a booking", async () => {
+    const { quoteId } = (await requestQuote(1)).body;
+    const foreign = await accept(quoteId, OTHER_PROVIDER_ID);
+    expect(foreign.statusCode).to.equal(404);
+    const asCustomer = await accept(quoteId, CUSTOMER_ID);
+    expect(asCustomer.statusCode).to.equal(403);
+
+    const accepted = await accept(quoteId);
+    expect(accepted.statusCode).to.equal(200);
+    expect((await accept(quoteId)).body.code).to.equal("answered");
+
+    const quotes = await send("get", "/quotes?status=accepted", CUSTOMER_ID);
+    expect(quotes.body.quotes[0]).to.include({ quoteId, price: 49.5 });
+
+    const bookings = await send("get", "/bookings?status=confirmed", 2);
+    const booking = bookings.body.bookings.find(
+      b => b.bookingId === accepted.body.bookingId
+    );
+    expect(booking.contactEmail).to.equal("jimbloggs@yahoo.com");
+    const forProvider = await send("get", "/bookings?status=confirmed", 3);
+    expect(forProvider.body.bookings[0].contactEmail).to.equal(
+      "joebloggs@gmail.com"
+    );
+    const forOther = await send("get", "/bookings", OTHER_PROVIDER_ID);
+    expect(forOther.body.total).to.equal(0);
+  });
+
+  it("should refuse overlapping visits but allow back-to-back ones", async () => {
+    const overlap = await requestQuote(3, {
+      startTime: "10:30",
+      endTime: "12:00"
+    });
+    expect(overlap.body.code).to.equal("overlap");
+    const next = await requestQuote(3, {
+      startTime: "11:00",
+      endTime: "12:00"
+    });
+    expect(next.statusCode).to.equal(201);
+    expect((await accept(next.body.quoteId)).statusCode).to.equal(200);
+  });
+
+  it("should accept only one of two overlapping quotes at once", async () => {
+    const date = dateOn(3);
+    const ids = [];
+    for (const listingId of [1, 2, 3, 1]) {
+      ids.push((await requestQuote(listingId, { date })).body.quoteId);
+    }
+    const results = await Promise.all(ids.map(id => accept(id)));
+    expect(results.map(res => res.statusCode).sort()).to.eql([
+      200,
+      409,
+      409,
+      409
+    ]);
+    const day = await send("get", `/bookings?from=${date}&to=${dateOn(4)}`, 3);
+    expect(day.body.total).to.equal(1);
+    // the refused ones stay open
+    const refused = ids[results.findIndex(res => res.statusCode === 409)];
+    const declined = await send("put", `/quotes/${refused}/decline`, 3, {});
+    expect(declined.statusCode).to.equal(200);
+    expect((await accept(refused)).body.code).to.equal("answered");
+  });
+
+  it("should not accept quotes for an unpublished listing", async () => {
+    const { quoteId } = (await requestQuote(1, { date: dateOn(4) })).body;
+    const url = "/admin/listings/1/status";
+    await send("put", url, ADMIN_ID, { status: "unpublished" });
+    expect((await accept(quoteId)).body.code).to.equal("unavailable");
+    // bookings made before stay in place
+    const bookings = await send("get", "/bookings", CUSTOMER_ID);
+    expect(bookings.body.bookings.map(b => b.bookingId)).to.include(3);
+    await send("put", url, ADMIN_ID, { status: "published" });
+  });
+
+  it("should free the time and hide contacts after a cancellation", async () => {
+    const url = "/bookings/3/status";
+    const early = await send("put", url, 3, { status: "completed" });
+    expect(early.body.code).to.equal("not_started");
+    const foreign = await send("put", url, 5, { status: "cancelled" });
+    expect(foreign.statusCode).to.equal(404);
+
+    const cancelled = await send("put", url, 2, { status: "cancelled" });
+    expect(cancelled.statusCode).to.equal(200);
+    const again = await send("put", url, 3, { status: "cancelled" });
+    expect(again.body.code).to.equal("closed");
+
+    const list = await send("get", "/bookings?status=cancelled", 2);
+    expect(list.body.bookings[0]).to.include({
+      bookingId: 3,
+      contactEmail: null,
+      contactPhone: null,
+      cancelledBy: "customer"
+    });
+  });
+
+  it("should take one review per completed booking", async () => {
+    const review = { rating: 5, comment: "Great" };
+    const post = (id, userId, body = review) =>
+      send("post", `/bookings/${id}/review`, userId, body);
+
+    expect((await post(2, PROVIDER_ID)).statusCode).to.equal(403);
+    expect((await post(2, 2, { rating: 6 })).statusCode).to.equal(400);
+    // cancelled, then already reviewed
+    expect((await post(3, 2)).statusCode).to.equal(409);
+    expect((await post(1, 2)).statusCode).to.equal(409);
+
+    const both = await Promise.all([post(2, 2), post(2, 2)]);
+    expect(both.map(res => res.statusCode).sort()).to.eql([201, 409]);
+    const profile = await send("get", `/providers/${PROVIDER_ID}`);
+    expect(profile.body.provider.averageRating).to.equal(4.5);
   });
 });

@@ -1,6 +1,11 @@
 const express = require("express");
 
-const { ADMIN, PROVIDER, SUPER_ADMIN } = require("~root/constants/userTypes");
+const {
+  ADMIN,
+  CUSTOMER,
+  PROVIDER,
+  SUPER_ADMIN
+} = require("~root/constants/userTypes");
 const postLogin = require("./controllers/users/login");
 const postUser = require("./controllers/users/register");
 const putUserDetails = require("./controllers/users/putUserDetails");
@@ -28,6 +33,13 @@ const putListingPause = require("./controllers/provider/putListingPause");
 const getWorkingHours = require("./controllers/provider/getWorkingHours");
 const putWorkingHours = require("./controllers/provider/putWorkingHours");
 const putBio = require("./controllers/provider/putBio");
+const postQuote = require("./controllers/quotes/postQuote");
+const getQuotes = require("./controllers/quotes/getQuotes");
+const putQuoteAcceptance = require("./controllers/quotes/putQuoteAcceptance");
+const putQuoteDecline = require("./controllers/quotes/putQuoteDecline");
+const getBookings = require("./controllers/bookings/getBookings");
+const putBookingStatus = require("./controllers/bookings/putBookingStatus");
+const postReview = require("./controllers/bookings/postReview");
 const healthcheck = require("./platform/healthcheck");
 
 const router = express.Router();
@@ -79,6 +91,31 @@ router.get("/provider/working-hours", providers, getWorkingHours);
 router.put("/provider/working-hours", providers, putWorkingHours);
 
 router.put("/provider/bio", providers, putBio);
+
+// QUOTES AND BOOKINGS
+const customers = [authentication, authorise({ roles: [CUSTOMER] })];
+const customersAndProviders = [
+  authentication,
+  authorise({ roles: [CUSTOMER, PROVIDER] })
+];
+
+router.post("/listings/:listingId(\\d+)/quotes", customers, postQuote);
+
+router.get("/quotes", customersAndProviders, getQuotes);
+
+router.put("/quotes/:quoteId(\\d+)/acceptance", providers, putQuoteAcceptance);
+
+router.put("/quotes/:quoteId(\\d+)/decline", providers, putQuoteDecline);
+
+router.get("/bookings", customersAndProviders, getBookings);
+
+router.put(
+  "/bookings/:bookingId(\\d+)/status",
+  customersAndProviders,
+  putBookingStatus
+);
+
+router.post("/bookings/:bookingId(\\d+)/review", customers, postReview);
 
 // SITE ADMINISTRATION
 const superAdminOnly = [authentication, authorise({ roles: [SUPER_ADMIN] })];
