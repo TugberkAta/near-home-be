@@ -316,4 +316,19 @@ safeDescribe("#Quotes, bookings and reviews", () => {
     const profile = await send("get", `/providers/${PROVIDER_ID}`);
     expect(profile.body.provider.averageRating).to.equal(4.5);
   });
+
+  it("should count it all in the site stats", async () => {
+    const res = await send("get", "/admin/stats", SUPER_ADMIN_ID);
+    const { quotes, bookings, reviews } = res.body.stats;
+    expect(reviews).to.eql({ total: 2, averageRating: 4.5 });
+    expect(bookings).to.eql({
+      total: 6,
+      confirmed: 3,
+      completed: 2,
+      cancelled: 1
+    });
+    expect(quotes.requested + quotes.accepted + quotes.declined).to.equal(
+      quotes.total
+    );
+  });
 });
