@@ -3,5 +3,6 @@ module.exports = {
   BAD_REQUEST: 400,
   INVALID_CREDENTIALS: 401,
   NOT_FOUND: 404,
+  CONFLICT: 409,
   ERROR: 500
 };

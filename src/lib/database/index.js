@@ -206,6 +206,38 @@ function handleDisconnect(client) {
   });
 }
 
+let pool;
+
+/*
+All requests share one connection, so statements from other requests can slip
+in between startTransaction and commitTransaction. This runs `work` on a
+connection of its own; pass the submitQuery it receives to each query.
+*/
+const inTransaction = async work => {
+  pool = pool || mysql.createPool({ ...CONFIG, connectionLimit: 5 });
+  const client = await pool.promise().getConnection();
+  const submitInTransaction = async (strings, ...rest) => {
+    const escapedQuery = sql(strings, ...rest).toString();
+    if (process.env.NODE_ENV === "test") {
+      queryLog.push(escapedQuery);
+    }
+    const [results] = await client.query(escapedQuery);
+    return results;
+  };
+
+  try {
+    await client.beginTransaction();
+    const result = await work(submitInTransaction);
+    await client.commit();
+    client.release();
+    return result;
+  } catch (err) {
+    // drops the connection, which rolls the transaction back
+    client.destroy();
+    throw err;
+  }
+};
+
 const camelKeys = query => {
   return (...args) => {
     return query(...args).then(results => {
@@ -293,6 +325,7 @@ module.exports = {
   startTransaction,
   commitTransaction,
   rollbackTransaction,
+  inTransaction,
   _getTransactionStack, // for testing only
   _getQueryLog, // for testing only
   _resetTestQueryLog, // for testing only

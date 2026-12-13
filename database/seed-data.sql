@@ -37,6 +37,58 @@ VALUES
   (2, 3, "Home rewiring", "Full and partial rewiring, with a safety check.", "electrical", "Riverside", "Quote after a visit"),
   (3, 3, "General home repairs", "Doors, shelves, painting and small fixes.", "home-maintenance", "Downtown", "$35 per hour");
 
+UPDATE users SET bio = "Plumber and electrician for small homes and flats." WHERE user_id = 3;
+
+INSERT INTO users (user_id, first_name, last_name, email, phone_number, bio, password, user_type_id, created_at)
+VALUES
+  (5, "Priya", "Shah", "priya@example.com", "+1 555 0102", "Certified electrician. Lighting, sockets and safety checks.", SHA2(CONCAT("password","SECRET_SALT"), 224), 3, "2020-11-20 12:00:00"),
+  (6, "Omar", "Reyes", "omar@example.com", "+1 555 0103", "Family plumbing business, two vans.", SHA2(CONCAT("password","SECRET_SALT"), 224), 3, "2020-11-20 12:00:00"),
+  (7, "Lena", "Koch", "lena@example.com", "+1 555 0104", "Painting, flooring and furniture assembly.", SHA2(CONCAT("password","SECRET_SALT"), 224), 3, "2020-11-20 12:00:00");
+
+INSERT INTO listings (listing_id, provider_id, title, description, trade, area, price_guide)
+VALUES
+  (4, 5, "Lighting installation", "Ceiling lights, dimmers and outdoor lamps.", "electrical", "Downtown", "From $45 per light"),
+  (5, 5, "Electrical safety check", "Full check of wiring and sockets, with a written report.", "electrical", "Hillside", "$120 fixed"),
+  (6, 6, "Bathroom plumbing", "Showers, toilets and taps, fitted or replaced.", "plumbing", "Riverside", "$55 per hour"),
+  (7, 6, "Boiler service", "Yearly service and small repairs.", "plumbing", "Downtown", "$90 fixed"),
+  (8, 7, "Interior painting", "Walls, ceilings and trim. Paint included.", "home-maintenance", "Hillside", "From $200 per room"),
+  (9, 7, "Furniture assembly", "Flat-pack furniture put together and fixed to the wall.", "home-maintenance", "Riverside", "$30 per hour");
+
+-- Monday to Friday for everyone, plus Saturday mornings for Omar
+INSERT INTO working_hours (provider_id, weekday, opens_at, closes_at)
+SELECT user_id, days.weekday, "08:00", "18:00"
+FROM users
+JOIN (SELECT 0 AS weekday UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) AS days
+WHERE user_type_id = 3;
+INSERT INTO working_hours (provider_id, weekday, opens_at, closes_at)
+VALUES (6, 5, "09:00", "13:00");
+
+INSERT INTO listing_time_slots (listing_id, weekday, opens_at, closes_at)
+SELECT listing_id, weekday, opens_at, closes_at
+FROM listings
+JOIN working_hours ON working_hours.provider_id = listings.provider_id;
+
+-- Two past visits, one next Monday and one open request for that Tuesday
+SET @monday = CURDATE() + INTERVAL 7 - WEEKDAY(CURDATE()) DAY;
+
+INSERT INTO quotes (quote_id, listing_id, customer_id, message, starts_at, ends_at, status, price, provider_message, answered_at)
+VALUES
+  (1, 1, 2, "The kitchen tap drips all night.", @monday - INTERVAL 28 DAY + INTERVAL 10 HOUR, @monday - INTERVAL 28 DAY + INTERVAL 11 HOUR, "accepted", 60, "Parts included.", NOW()),
+  (2, 3, 2, "Two shelves to put up in the hall.", @monday - INTERVAL 21 DAY + INTERVAL 14 HOUR, @monday - INTERVAL 21 DAY + INTERVAL 16 HOUR, "accepted", 70, "", NOW()),
+  (3, 1, 2, "The shower drain is blocked.", @monday + INTERVAL 10 HOUR, @monday + INTERVAL 12 HOUR, "accepted", 85, "I will bring a drain camera.", NOW()),
+  (4, 2, 2, "New sockets in the living room.", @monday + INTERVAL 33 HOUR, @monday + INTERVAL 36 HOUR, "requested", NULL, NULL, NULL);
+
+INSERT INTO bookings (booking_id, quote_id, provider_id, customer_id, starts_at, ends_at, status, closed_at)
+SELECT
+  quote_id, quote_id, 3, customer_id, starts_at, ends_at,
+  IF(quote_id = 3, "confirmed", "completed"),
+  IF(quote_id = 3, NULL, ends_at)
+FROM quotes
+WHERE status = "accepted";
+
+INSERT INTO reviews (booking_id, rating, comment)
+VALUES (1, 4, "Fixed quickly and left the kitchen clean.");
+
 INSERT INTO listing_reports (listing_report_id, listing_id, reporter_id, reason)
 VALUES
   (1, 2, 2, "The price on site was much higher than the listing said."),
