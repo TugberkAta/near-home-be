@@ -1,5 +1,5 @@
 const yup = require("yup");
-const { LISTING_STATUSES } = require("~root/constants/moderation");
+const { LISTING_FILTERS } = require("~root/constants/moderation");
 
 const getListingsSchema = yup.object().shape({
   search: yup
@@ -9,7 +9,7 @@ const getListingsSchema = yup.object().shape({
     .default(""),
   status: yup
     .string()
-    .oneOf([...LISTING_STATUSES, null])
+    .oneOf([...LISTING_FILTERS, null])
     .nullable()
     .default(null),
   page: yup

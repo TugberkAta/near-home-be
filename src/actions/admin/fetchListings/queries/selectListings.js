@@ -1,5 +1,6 @@
 const { submitQuery, camelKeys } = require("~root/lib/database");
 const { PAGE_SIZE } = require("~root/constants/moderation");
+const isVisible = require("~root/actions/listings/queries/isVisible");
 const listingsFilter = require("./listingsFilter");
 
 const selectListings = ({ page, ...filters }) => submitQuery`
@@ -10,6 +11,7 @@ const selectListings = ({ page, ...filters }) => submitQuery`
       area,
       price_guide,
       unpublished_at,
+      ${isVisible()} AS is_visible,
       listings.created_at,
       CONCAT_WS(' ', first_name, last_name) AS provider_name,
       (
