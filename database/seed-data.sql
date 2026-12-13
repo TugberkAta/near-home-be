@@ -95,5 +95,19 @@ VALUES
   (2, 2, 2, "The listing claims a certification the provider could not show."),
   (3, 3, 2, "The area shown is wrong.");
 
+INSERT INTO notifications (user_id, actor_id, type, listing_id, read_at, created_at)
+VALUES
+  (2, 3, "quote_accepted", 3, NOW(), NOW() - INTERVAL 3 DAY),
+  (2, 3, "booking_completed", 3, NULL, NOW() - INTERVAL 2 DAY),
+  (2, 3, "quote_accepted", 1, NULL, NOW() - INTERVAL 1 DAY),
+  (3, 2, "review_received", 1, NOW(), NOW() - INTERVAL 3 DAY),
+  (3, 2, "quote_requested", 1, NULL, NOW() - INTERVAL 1 DAY),
+  (3, 2, "quote_requested", 2, NULL, NOW() - INTERVAL 2 HOUR);
+INSERT INTO notifications (user_id, actor_id, type, listing_id)
+SELECT users.user_id, reporter_id, "listing_reported", listing_id
+FROM listing_reports
+JOIN users ON users.user_type_id IN (1, 4)
+ORDER BY listing_report_id;
+
 INSERT INTO password_recovery_requests(shortcode,requested_email,expiry_date,created_at)
 VALUES ("321","ahmet@akinsql.com","2020-09-20 12:30:00","2022-01-03 12:30:00");

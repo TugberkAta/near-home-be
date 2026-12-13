@@ -1,7 +1,10 @@
-const { submitQuery } = require("~root/lib/database");
-
 // Only confirmed bookings change; completed and cancelled ones are final
-const updateBookingClosed = ({ bookingId, status, userId }) => submitQuery`
+const updateBookingClosed = ({
+  submitQuery,
+  bookingId,
+  status,
+  userId
+}) => submitQuery`
     UPDATE bookings
     SET
       cancelled_by = IF(${status} = 'cancelled', ${userId}, NULL),

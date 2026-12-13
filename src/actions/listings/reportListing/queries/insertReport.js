@@ -1,7 +1,10 @@
-const { submitQuery } = require("~root/lib/database");
-
 // Inserts nothing while this user's earlier report is still open
-const insertReport = ({ listingId, reporterId, reason }) => submitQuery`
+const insertReport = ({
+  submitQuery,
+  listingId,
+  reporterId,
+  reason
+}) => submitQuery`
     INSERT INTO listing_reports (listing_id, reporter_id, reason)
     SELECT listings.listing_id, ${reporterId}, ${reason}
     FROM listings

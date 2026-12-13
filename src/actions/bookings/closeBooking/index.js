@@ -1,5 +1,7 @@
+const { inTransaction } = require("~root/lib/database");
 const { ConflictError, NotFoundError } = require("~root/utils/errors");
 const { localNow } = require("~root/utils/localTime");
+const insertQuoteNotification = require("~root/actions/notifications/queries/insertQuoteNotification");
 const selectBooking = require("./queries/selectBooking");
 const updateBookingClosed = require("./queries/updateBookingClosed");
 
@@ -19,12 +21,22 @@ const closeBooking = async ({ bookingId, userId, status }) => {
     throw new ConflictError("started");
   }
 
-  const { affectedRows } = await updateBookingClosed({
-    bookingId,
-    status,
-    userId
+  await inTransaction(async submitQuery => {
+    const { affectedRows } = await updateBookingClosed({
+      submitQuery,
+      bookingId,
+      status,
+      userId
+    });
+    if (affectedRows === 0) throw new ConflictError("closed");
+
+    await insertQuoteNotification({
+      submitQuery,
+      quoteId: booking.quoteId,
+      actorId: userId,
+      type: `booking_${status}`
+    });
   });
-  if (affectedRows === 0) throw new ConflictError("closed");
 };
 
 module.exports = closeBooking;

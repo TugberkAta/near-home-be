@@ -42,6 +42,8 @@ const putQuoteDecline = require("./controllers/quotes/putQuoteDecline");
 const getBookings = require("./controllers/bookings/getBookings");
 const putBookingStatus = require("./controllers/bookings/putBookingStatus");
 const postReview = require("./controllers/bookings/postReview");
+const getNotifications = require("./controllers/notifications/getNotifications");
+const putNotificationsRead = require("./controllers/notifications/putNotificationsRead");
 const healthcheck = require("./platform/healthcheck");
 
 const router = express.Router();
@@ -118,6 +120,17 @@ router.put(
 );
 
 router.post("/bookings/:bookingId(\\d+)/review", customers, postReview);
+
+// NOTIFICATIONS
+router.get("/notifications", authentication, getNotifications);
+
+router.put("/notifications/read", authentication, putNotificationsRead);
+
+router.put(
+  "/notifications/:notificationId(\\d+)/read",
+  authentication,
+  putNotificationsRead
+);
 
 // SITE ADMINISTRATION
 const superAdminOnly = [authentication, authorise({ roles: [SUPER_ADMIN] })];

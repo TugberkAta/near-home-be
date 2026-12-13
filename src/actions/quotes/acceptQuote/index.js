@@ -2,6 +2,7 @@ const { inTransaction } = require("~root/lib/database");
 const { ConflictError, NotFoundError } = require("~root/utils/errors");
 const { localNow } = require("~root/utils/localTime");
 const selectOverlap = require("~root/actions/bookings/queries/selectOverlap");
+const insertQuoteNotification = require("~root/actions/notifications/queries/insertQuoteNotification");
 const insertBooking = require("./queries/insertBooking");
 const lockProvider = require("./queries/lockProvider");
 const selectQuote = require("./queries/selectQuote");
@@ -44,6 +45,12 @@ const acceptQuote = ({ quoteId, providerId, price, message }) =>
       customerId,
       startsAt,
       endsAt
+    });
+    await insertQuoteNotification({
+      submitQuery,
+      quoteId,
+      actorId: providerId,
+      type: "quote_accepted"
     });
     return { bookingId };
   });

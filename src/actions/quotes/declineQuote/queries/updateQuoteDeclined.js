@@ -1,6 +1,9 @@
-const { submitQuery } = require("~root/lib/database");
-
-const updateQuoteDeclined = ({ quoteId, providerId, message }) => submitQuery`
+const updateQuoteDeclined = ({
+  submitQuery,
+  quoteId,
+  providerId,
+  message
+}) => submitQuery`
     UPDATE quotes
     JOIN listings ON listings.listing_id = quotes.listing_id
     SET

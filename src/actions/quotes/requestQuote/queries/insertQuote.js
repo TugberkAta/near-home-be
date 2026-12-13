@@ -1,6 +1,7 @@
-const { submitQuery, getInsertId } = require("~root/lib/database");
+const { getInsertId } = require("~root/lib/database");
 
 const insertQuote = ({
+  submitQuery,
   listingId,
   customerId,
   message,

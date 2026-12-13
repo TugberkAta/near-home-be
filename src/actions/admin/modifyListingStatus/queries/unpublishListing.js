@@ -1,8 +1,10 @@
-const { submitQuery } = require("~root/lib/database");
-
 // One statement, so hiding a listing and closing its open reports can't be
 // half done
-const unpublishListing = ({ listingId, moderatorId }) => submitQuery`
+const unpublishListing = ({
+  submitQuery,
+  listingId,
+  moderatorId
+}) => submitQuery`
     UPDATE listings
     LEFT JOIN listing_reports
       ON listing_reports.listing_id = listings.listing_id
