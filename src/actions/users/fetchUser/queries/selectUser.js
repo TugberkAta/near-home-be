@@ -6,6 +6,8 @@ const selectUser = ({ email, password }) => submitQuery`
         first_name,
         last_name,
         email,
+        phone_number,
+        suspended_at,
         user_types.user_type_id,
         user_types.user_type
     FROM users

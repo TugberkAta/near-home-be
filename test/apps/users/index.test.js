@@ -1,4 +1,5 @@
 const { expect } = require("chai");
+const jwt = require("jsonwebtoken");
 const request = require("supertest");
 const app = require("~root/app");
 const getJWTToken = require("~test/utils/getJWTToken");
@@ -27,11 +28,44 @@ safeDescribe("#PUT user details", () => {
       .send({
         firstName: "Horatio",
         lastName: "Nelson",
-        password: "trafalgar1805",
-        jobTitle: "Admiral"
+        password: "trafalgar1805"
       })
       .set("Authorization", `Bearer ${userToken}`)
       .set("Accept", "application/json");
     expect(res.statusCode).to.equal(200);
+  });
+
+  it("should keep the password when none is sent", async () => {
+    const res = await request(app)
+      .put(`/edit/user`)
+      .send({
+        firstName: "Horatio",
+        lastName: "Nelson",
+        phoneNumber: "+44 20 7946 0000"
+      })
+      .set("Authorization", `Bearer ${userToken}`)
+      .set("Accept", "application/json");
+    expect(res.statusCode).to.equal(200);
+
+    const { email, phoneNumber } = jwt.decode(res.body.accessToken);
+    expect(phoneNumber).to.equal("+44 20 7946 0000");
+
+    const login = await request(app)
+      .post(`/login`)
+      .send({ email, password: "trafalgar1805" });
+    expect(login.statusCode).to.equal(200);
+  });
+
+  it("should reject invalid details", async () => {
+    const res = await request(app)
+      .put(`/edit/user`)
+      .send({ firstName: " ", lastName: "Nelson", phoneNumber: "abc" })
+      .set("Authorization", `Bearer ${userToken}`)
+      .set("Accept", "application/json");
+    expect(res.statusCode).to.equal(400);
+    expect(res.body.map(({ path }) => path)).to.have.members([
+      "firstName",
+      "phoneNumber"
+    ]);
   });
 });

@@ -5,6 +5,8 @@ const selectUserById = ({ userId }) => submitQuery`
         user_id,
         first_name,
         last_name,
+        email,
+        phone_number,
         user_types.user_type_id,
         user_types.user_type
     FROM users

@@ -1,8 +1,6 @@
-const getUserRole = require("./queries/getUserRole");
-
-const authorise = ({ roles: userRolesAllowed }) => async (req, res, next) => {
-  const currentUserRole = await getUserRole({ userId: req.user.userId });
-  if (userRolesAllowed.includes(currentUserRole)) {
+// Runs after authentication, which sets the user's current role
+const authorise = ({ roles }) => (req, res, next) => {
+  if (roles.includes(req.user.userType)) {
     return next();
   }
   return res.sendStatus(403);
