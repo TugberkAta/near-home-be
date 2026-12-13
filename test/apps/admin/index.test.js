@@ -22,6 +22,8 @@ safeDescribe("#Site administration", () => {
       const responses = [
         await send("get", "/admin/stats", userId),
         await send("get", "/admin/users", userId),
+        await send("get", "/admin/users/2", userId),
+        await send("get", "/admin/users/2/activity", userId),
         await send("put", "/admin/users/2/role", userId, { role: "admin" }),
         await send("put", "/admin/users/2/status", userId, {
           status: "suspended"
@@ -51,6 +53,66 @@ safeDescribe("#Site administration", () => {
     expect(active.body.total).to.equal(7);
     const invalid = await send("get", "/admin/users?role=nope", 4);
     expect(invalid.statusCode).to.equal(400);
+  });
+
+  it("should show a user's details, totals and activity", async () => {
+    const customer = await send("get", "/admin/users/2", SUPER_ADMIN_ID);
+    expect(customer.body.user).to.include({
+      email: "joebloggs@gmail.com",
+      phoneNumber: "+1 555 0100",
+      userType: "customer"
+    });
+    expect(customer.body.user).to.not.have.property("password");
+    expect(customer.body.totals).to.include({
+      quotesRequested: 4,
+      customerBookings: 3,
+      reviewsWritten: 1,
+      reportsSent: 3,
+      listings: 0
+    });
+
+    const provider = await send("get", "/admin/users/3", SUPER_ADMIN_ID);
+    expect(provider.body.totals).to.include({
+      listings: 3,
+      quotesReceived: 4,
+      providerBookings: 3,
+      averageRating: 4,
+      reportsReceived: 3
+    });
+
+    const missing = await send("get", "/admin/users/999", SUPER_ADMIN_ID);
+    expect(missing.statusCode).to.equal(404);
+  });
+
+  it("should list only what the user did, newest first", async () => {
+    const countTypes = activity =>
+      activity.reduce(
+        (counts, { type }) => ({ ...counts, [type]: (counts[type] || 0) + 1 }),
+        {}
+      );
+
+    const customer = await send("get", "/admin/users/2/activity", 4);
+    expect(customer.body.total).to.equal(8);
+    expect(countTypes(customer.body.activity)).to.eql({
+      quote_requested: 4,
+      review_written: 1,
+      listing_reported: 3
+    });
+
+    const provider = await send("get", "/admin/users/3/activity", 4);
+    expect(countTypes(provider.body.activity)).to.eql({
+      listing_created: 3,
+      quote_accepted: 3,
+      booking_completed: 2
+    });
+    const times = provider.body.activity.map(event => event.occurredAt);
+    expect(times).to.eql([...times].sort().reverse());
+
+    await send("put", "/admin/reports/3/dismissal", ADMIN_ID);
+    const admin = await send("get", "/admin/users/1/activity", 4);
+    expect(admin.body.activity.map(event => event.type)).to.eql([
+      "report_dismissed"
+    ]);
   });
 
   it("should lock a suspended user out at once", async () => {

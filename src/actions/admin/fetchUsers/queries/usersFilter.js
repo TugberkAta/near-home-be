@@ -7,7 +7,7 @@ const usersFilter = ({ search, role, status }) => sql`
     WHERE (${role} IS NULL OR user_type = ${role})
     AND (${status} IS NULL OR (suspended_at IS NOT NULL) = ${status ===
   "suspended"})
-    AND LOCATE(${search}, CONCAT_WS(' ', first_name, last_name, email)) > 0
+    AND LOCATE(${search}, CONCAT_WS(' ', first_name, last_name, email, phone_number)) > 0
 `;
 
 module.exports = usersFilter;

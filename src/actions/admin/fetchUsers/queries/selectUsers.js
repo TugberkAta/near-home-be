@@ -8,6 +8,7 @@ const selectUsers = ({ page, ...filters }) => submitQuery`
       first_name,
       last_name,
       email,
+      phone_number,
       user_type,
       suspended_at,
       created_at

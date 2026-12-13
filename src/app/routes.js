@@ -16,6 +16,8 @@ const putPassword = require("./controllers/password-recovery/putPassword");
 const postRecoveryRequest = require("./controllers/password-recovery/postRecoveryRequest");
 const getStats = require("./controllers/admin/getStats");
 const getUsers = require("./controllers/admin/getUsers");
+const getUser = require("./controllers/admin/getUser");
+const getUserActivity = require("./controllers/admin/getUserActivity");
 const putUserRole = require("./controllers/admin/putUserRole");
 const putUserStatus = require("./controllers/admin/putUserStatus");
 const getAdminListings = require("./controllers/admin/getListings");
@@ -123,6 +125,14 @@ const superAdminOnly = [authentication, authorise({ roles: [SUPER_ADMIN] })];
 router.get("/admin/stats", superAdminOnly, getStats);
 
 router.get("/admin/users", superAdminOnly, getUsers);
+
+router.get("/admin/users/:userId(\\d+)", superAdminOnly, getUser);
+
+router.get(
+  "/admin/users/:userId(\\d+)/activity",
+  superAdminOnly,
+  getUserActivity
+);
 
 router.put("/admin/users/:userId(\\d+)/role", superAdminOnly, putUserRole);
 
