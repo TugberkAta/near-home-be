@@ -1,5 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 const mysql = require("mysql2");
+const { drizzle } = require("drizzle-orm/mysql2");
 const { promisify } = require("es6-promisify");
 const path = require("path");
 const get = require("lodash/get");
@@ -207,15 +208,40 @@ function handleDisconnect(client) {
 }
 
 let pool;
+const getPool = () => {
+  pool = pool || mysql.createPool({ ...CONFIG, connectionLimit: 5 });
+  return pool;
+};
+
+const createOrm = client =>
+  drizzle(client, {
+    logger: {
+      logQuery: query => {
+        if (process.env.NODE_ENV === "test") {
+          // safeDescribe looks for unquoted table names
+          queryLog.push(query.replace(/`/g, ""));
+        }
+      }
+    }
+  });
+
+let orm;
+// Only for lib/repositories; everything else calls those
+const getOrm = () => {
+  orm = orm || createOrm(getPool());
+  return orm;
+};
 
 /*
 All requests share one connection, so statements from other requests can slip
 in between startTransaction and commitTransaction. This runs `work` on a
-connection of its own; pass the submitQuery it receives to each query.
+connection of its own; pass the submitQuery it receives to each query, and the
+orm to each repository function. Both use that same connection.
 */
 const inTransaction = async work => {
-  pool = pool || mysql.createPool({ ...CONFIG, connectionLimit: 5 });
-  const client = await pool.promise().getConnection();
+  const client = await getPool()
+    .promise()
+    .getConnection();
   const submitInTransaction = async (strings, ...rest) => {
     const escapedQuery = sql(strings, ...rest).toString();
     if (process.env.NODE_ENV === "test") {
@@ -227,7 +253,7 @@ const inTransaction = async work => {
 
   try {
     await client.beginTransaction();
-    const result = await work(submitInTransaction);
+    const result = await work(submitInTransaction, createOrm(client));
     await client.commit();
     client.release();
     return result;
@@ -318,6 +344,7 @@ initConnection(connection);
 
 module.exports = {
   disconnect,
+  getOrm,
   sql,
   sqlId,
   sqlValueOrNull,
