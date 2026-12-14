@@ -17,6 +17,7 @@
     "migrate-up:prod:once": "node node_modules/db-migrate/bin/db-migrate up -c 1 -e prod",
     "migrate-down:prod:dry-once": "node node_modules/db-migrate/bin/db-migrate down -c 1 -e prod --dry-run",
     "migrate-down:prod:once": "node node_modules/db-migrate/bin/db-migrate down -c 1 -e prod",
+    "seed": "node src/tools/seed/index.js",
     "coverage": "npm run merge-coverage && nyc report --reporter=lcov --report-dir=full-coverage/ && node src/tools/openFile/index.js full-coverage/lcov-report/index.html",
     "merge-coverage": "node src/tools/mergeCoverage/index.js",
     "print-coverage-report": "nyc report -t full-coverage --check-coverage",

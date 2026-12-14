@@ -1,7 +1,7 @@
 -- Suspended users keep their records but cannot sign in or use the API
 ALTER TABLE users ADD COLUMN suspended_at DATETIME NULL AFTER user_type_id;
 
--- Existing databases only; seed-data.sql creates the roles on a fresh one
+-- Existing databases only; seed.sql creates the roles on a fresh one
 INSERT INTO user_types (user_type)
 SELECT 'super_admin' FROM user_types WHERE user_type = 'admin';
 
