@@ -1,10 +1,9 @@
-const countQuotes = require("./queries/countQuotes");
-const selectQuotes = require("./queries/selectQuotes");
+const quotesRepository = require("~root/lib/repositories/quotes");
 
 const fetchQuotes = async ({ page, ...filters }) => {
   const [quotes, total] = await Promise.all([
-    selectQuotes({ page, ...filters }),
-    countQuotes(filters)
+    quotesRepository.list({ page, ...filters }),
+    quotesRepository.countList(filters)
   ]);
 
   return { quotes, total };

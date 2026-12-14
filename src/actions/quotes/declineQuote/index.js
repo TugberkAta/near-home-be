@@ -1,17 +1,17 @@
 const { inTransaction } = require("~root/lib/database");
+const quotesRepository = require("~root/lib/repositories/quotes");
 const { NotFoundError } = require("~root/utils/errors");
 const insertQuoteNotification = require("~root/actions/notifications/queries/insertQuoteNotification");
-const updateQuoteDeclined = require("./queries/updateQuoteDeclined");
 
 const declineQuote = ({ quoteId, providerId, message }) =>
-  inTransaction(async submitQuery => {
-    const { affectedRows } = await updateQuoteDeclined({
-      submitQuery,
+  inTransaction(async (submitQuery, orm) => {
+    const isDeclined = await quotesRepository.decline({
+      orm,
       quoteId,
       providerId,
       message
     });
-    if (affectedRows === 0) throw new NotFoundError();
+    if (!isDeclined) throw new NotFoundError();
 
     await insertQuoteNotification({
       submitQuery,

@@ -1,10 +1,10 @@
 const { inTransaction, submitQuery } = require("~root/lib/database");
+const quotesRepository = require("~root/lib/repositories/quotes");
 const { ConflictError } = require("~root/utils/errors");
 const { localNow, weekdayOf } = require("~root/utils/localTime");
 const fetchListing = require("~root/actions/listings/fetchListing");
 const selectOverlap = require("~root/actions/bookings/queries/selectOverlap");
 const insertQuoteNotification = require("~root/actions/notifications/queries/insertQuoteNotification");
-const insertQuote = require("./queries/insertQuote");
 
 const requestQuote = async ({
   listingId,
@@ -37,9 +37,9 @@ const requestQuote = async ({
   });
   if (overlap) throw new ConflictError("overlap");
 
-  return inTransaction(async submitInTransaction => {
-    const quoteId = await insertQuote({
-      submitQuery: submitInTransaction,
+  return inTransaction(async (submitInTransaction, orm) => {
+    const quoteId = await quotesRepository.insert({
+      orm,
       listingId,
       customerId,
       message,
