@@ -1,9 +1,8 @@
 const addSlots = require("~root/actions/listings/addSlots");
-const selectOpenSlots = require("~root/actions/listings/queries/selectOpenSlots");
 const selectWorkingHours = require("~root/actions/provider/queries/selectWorkingHours");
+const listingsRepository = require("~root/lib/repositories/listings");
 const { NotFoundError } = require("~root/utils/errors");
 const selectProvider = require("./queries/selectProvider");
-const selectProviderListings = require("./queries/selectProviderListings");
 const selectProviderReviews = require("./queries/selectProviderReviews");
 
 const fetchProvider = async ({ providerId }) => {
@@ -11,7 +10,7 @@ const fetchProvider = async ({ providerId }) => {
   if (!provider) throw new NotFoundError();
 
   const [listings, reviews, workingHours] = await Promise.all([
-    selectProviderListings({ providerId }),
+    listingsRepository.listVisibleByProvider({ providerId }),
     selectProviderReviews({ providerId }),
     selectWorkingHours({ providerId })
   ]);
@@ -21,7 +20,7 @@ const fetchProvider = async ({ providerId }) => {
       ...provider,
       workingHours,
       reviews,
-      listings: await addSlots(listings, selectOpenSlots)
+      listings: await addSlots(listings, listingsRepository.listOpenSlots)
     }
   };
 };

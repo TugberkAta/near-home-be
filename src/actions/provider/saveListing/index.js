@@ -1,27 +1,27 @@
 const { inTransaction } = require("~root/lib/database");
+const listingsRepository = require("~root/lib/repositories/listings");
 const { NotFoundError } = require("~root/utils/errors");
-const deleteTimeSlots = require("./queries/deleteTimeSlots");
-const insertListing = require("./queries/insertListing");
-const insertTimeSlots = require("./queries/insertTimeSlots");
-const updateListing = require("./queries/updateListing");
 
 // Creates a listing, or updates the provider's own when given its id
 const saveListing = ({ providerId, listingId, timeSlots, ...listing }) =>
-  inTransaction(async submitQuery => {
+  inTransaction(async (submitQuery, orm) => {
     let id = listingId;
     if (id) {
-      const { affectedRows } = await updateListing({
-        submitQuery,
+      const isFound = await listingsRepository.update({
+        orm,
         providerId,
         listingId: id,
         listing
       });
-      if (affectedRows === 0) throw new NotFoundError();
-      await deleteTimeSlots({ submitQuery, listingId: id });
+      if (!isFound) throw new NotFoundError();
     } else {
-      id = await insertListing({ submitQuery, providerId, listing });
+      id = await listingsRepository.insert({ orm, providerId, listing });
     }
-    await insertTimeSlots({ submitQuery, listingId: id, timeSlots });
+    await listingsRepository.replaceTimeSlots({
+      orm,
+      listingId: id,
+      timeSlots
+    });
     return { listingId: id };
   });
 

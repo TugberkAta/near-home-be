@@ -1,15 +1,16 @@
-const countListings = require("./queries/countListings");
-const selectListings = require("./queries/selectListings");
-const selectOpenSlots = require("../queries/selectOpenSlots");
+const listingsRepository = require("~root/lib/repositories/listings");
 const addSlots = require("../addSlots");
 
 const searchListings = async ({ trade, area, page }) => {
   const [listings, total] = await Promise.all([
-    selectListings({ trade, area, page }),
-    countListings({ trade, area })
+    listingsRepository.search({ trade, area, page }),
+    listingsRepository.countSearch({ trade, area })
   ]);
 
-  return { listings: await addSlots(listings, selectOpenSlots), total };
+  return {
+    listings: await addSlots(listings, listingsRepository.listOpenSlots),
+    total
+  };
 };
 
 module.exports = searchListings;

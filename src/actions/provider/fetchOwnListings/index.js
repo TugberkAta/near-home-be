@@ -1,11 +1,10 @@
 const addSlots = require("~root/actions/listings/addSlots");
-const selectOwnListings = require("../queries/selectOwnListings");
-const selectTimeSlots = require("../queries/selectTimeSlots");
+const listingsRepository = require("~root/lib/repositories/listings");
 
 const fetchOwnListings = async ({ providerId }) => ({
   listings: await addSlots(
-    await selectOwnListings({ providerId }),
-    selectTimeSlots
+    await listingsRepository.listOwn({ providerId }),
+    listingsRepository.listTimeSlots
   )
 });
 

@@ -1,5 +1,5 @@
+const listingsRepository = require("~root/lib/repositories/listings");
 const selectUserStats = require("./queries/selectUserStats");
-const selectListingStats = require("./queries/selectListingStats");
 const selectReportStats = require("./queries/selectReportStats");
 const selectQuoteStats = require("./queries/selectQuoteStats");
 const selectBookingStats = require("./queries/selectBookingStats");
@@ -15,7 +15,7 @@ const fetchStats = async () => {
     reviews
   ] = await Promise.all([
     selectUserStats(),
-    selectListingStats(),
+    listingsRepository.countByTrade(),
     selectReportStats(),
     selectQuoteStats(),
     selectBookingStats(),

@@ -1,13 +1,13 @@
+const listingsRepository = require("~root/lib/repositories/listings");
 const { NotFoundError } = require("~root/utils/errors");
-const updateListingPaused = require("./queries/updateListingPaused");
 
 const pauseListing = async ({ providerId, listingId, isPaused }) => {
-  const { affectedRows } = await updateListingPaused({
+  const isFound = await listingsRepository.setPaused({
     providerId,
     listingId,
     isPaused
   });
-  if (affectedRows === 0) throw new NotFoundError();
+  if (!isFound) throw new NotFoundError();
 };
 
 module.exports = pauseListing;
