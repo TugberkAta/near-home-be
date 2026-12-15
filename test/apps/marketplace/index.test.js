@@ -56,11 +56,26 @@ safeDescribe("#Search and listings", () => {
   it("should search by trade and area without signing in", async () => {
     const all = await send("get", "/listings");
     expect(all.statusCode).to.equal(200);
-    expect(all.body.total).to.equal(9);
+    expect(all.body.total).to.equal(26);
     const both = await send("get", "/listings?trade=plumbing&area=down");
-    expect(both.body.listings.map(l => l.listingId)).to.have.members([1, 7]);
+    expect(both.body.listings.map(l => l.listingId)).to.have.members([
+      1,
+      7,
+      18
+    ]);
     const invalid = await send("get", "/listings?trade=nope");
     expect(invalid.statusCode).to.equal(400);
+  });
+
+  it("should split search results into pages", async () => {
+    const first = await send("get", "/listings?page=1");
+    const second = await send("get", "/listings?page=2");
+    expect(first.body.listings).to.have.length(20);
+    expect(second.body.listings).to.have.length(6);
+    const ids = [...first.body.listings, ...second.body.listings].map(
+      listing => listing.listingId
+    );
+    expect(new Set(ids).size).to.equal(26);
   });
 
   it("should keep contact details out of every public page", async () => {
@@ -94,13 +109,13 @@ safeDescribe("#Search and listings", () => {
   it("should hide a suspended provider's listings", async () => {
     const url = `/admin/users/${OTHER_PROVIDER_ID}/status`;
     await send("put", url, SUPER_ADMIN_ID, { status: "suspended" });
-    expect((await send("get", "/listings")).body.total).to.equal(7);
+    expect((await send("get", "/listings")).body.total).to.equal(19);
     expect((await send("get", "/listings/4")).statusCode).to.equal(404);
     expect((await send("get", "/providers/5")).statusCode).to.equal(404);
     const hidden = await send("get", "/admin/listings?status=hidden", ADMIN_ID);
-    expect(hidden.body.total).to.equal(2);
+    expect(hidden.body.total).to.equal(7);
     await send("put", url, SUPER_ADMIN_ID, { status: "active" });
-    expect((await send("get", "/listings")).body.total).to.equal(9);
+    expect((await send("get", "/listings")).body.total).to.equal(26);
   });
 
   it("should let providers manage only their own listings", async () => {

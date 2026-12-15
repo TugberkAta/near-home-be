@@ -204,7 +204,7 @@ safeDescribe("#Content moderation", () => {
 
     await send("put", url, ADMIN_ID, { status: "published" });
     const published = await send("get", "/admin/listings?status=published", 1);
-    expect(published.body.total).to.equal(9);
+    expect(published.body.total).to.equal(26);
   });
 
   it("should unpublish a listing that has no reports", async () => {

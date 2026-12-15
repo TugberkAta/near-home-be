@@ -63,6 +63,27 @@ VALUES
   (8, 7, "Interior painting", "Walls, ceilings and trim. Paint included.", "home-maintenance", "Hillside", "From $200 per room"),
   (9, 7, "Furniture assembly", "Flat-pack furniture put together and fixed to the wall.", "home-maintenance", "Riverside", "$30 per hour");
 
+-- Enough listings for search to have a second page
+INSERT INTO listings (listing_id, provider_id, title, description, trade, area, price_guide)
+VALUES
+  (10, 5, "Socket replacement", "Broken or loose sockets replaced and tested.", "electrical", "Riverside", "$40 per socket"),
+  (11, 5, "Fuse box upgrade", "Old fuse boxes replaced with modern breakers.", "electrical", "Downtown", "From $350"),
+  (12, 5, "Outdoor lighting", "Garden, path and porch lights, with timers.", "electrical", "Lakeside", "From $60 per light"),
+  (13, 5, "Doorbell and intercom", "Wired and video doorbells, fitted and set up.", "electrical", "Hillside", "$75 fixed"),
+  (14, 5, "Electric oven connection", "Ovens and hobs connected safely.", "electrical", "Riverside", "$85 fixed"),
+  (15, 6, "Blocked drain clearing", "Kitchen, shower and outdoor drains cleared.", "plumbing", "Hillside", "From $70 per visit"),
+  (16, 6, "Washing machine connection", "Washing machines and dishwashers connected.", "plumbing", "Riverside", "$50 fixed"),
+  (17, 6, "Radiator repair", "Cold or leaking radiators repaired or replaced.", "plumbing", "Lakeside", "$60 per hour"),
+  (18, 6, "Kitchen sink fitting", "New sinks and taps, with the old ones removed.", "plumbing", "Downtown", "From $110"),
+  (19, 6, "Water heater replacement", "Old tanks removed and new ones fitted.", "plumbing", "Hillside", "Quote after a visit"),
+  (20, 6, "Toilet repair", "Running, leaking or blocked toilets fixed.", "plumbing", "Lakeside", "From $55 per visit"),
+  (21, 7, "Exterior painting", "Doors, fences and outside walls.", "home-maintenance", "Lakeside", "From $300"),
+  (22, 7, "Laminate flooring", "Laminate floors laid, with edging.", "home-maintenance", "Downtown", "$25 per square metre"),
+  (23, 7, "Wall tiling", "Kitchen and bathroom tiles, with grouting.", "home-maintenance", "Riverside", "$40 per square metre"),
+  (24, 7, "Curtain and blind fitting", "Rails, curtains and blinds put up level.", "home-maintenance", "Hillside", "$30 per window"),
+  (25, 7, "Door repair", "Sticking doors, hinges, handles and locks.", "home-maintenance", "Downtown", "From $45"),
+  (26, 7, "Garden fence repair", "Broken panels and posts replaced.", "home-maintenance", "Lakeside", "$35 per hour");
+
 -- Monday to Friday for everyone, plus Saturday mornings for Omar
 INSERT INTO working_hours (provider_id, weekday, opens_at, closes_at)
 SELECT user_id, days.weekday, "08:00", "18:00"
