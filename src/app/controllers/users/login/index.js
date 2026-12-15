@@ -15,10 +15,16 @@ const login = async (req, res) => {
       }
     );
 
-    const { user } = await fetchUser({ email, password });
+    const { user: account } = await fetchUser({ email, password });
 
-    if (user) {
-      const accessToken = jwt.sign({ ...user }, process.env.JWT_SECRET, {
+    if (account) {
+      const { suspendedAt, ...user } = account;
+      if (suspendedAt) {
+        res.status(403).send("This account is suspended");
+        return;
+      }
+
+      const accessToken = jwt.sign(user, process.env.JWT_SECRET, {
         expiresIn: "365d" // 1 year
       });
 

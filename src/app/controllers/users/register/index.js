@@ -1,5 +1,7 @@
 const createUser = require("~root/actions/users/createUser");
 const handleAPIError = require("~root/utils/handleAPIError");
+const { SUPER_ADMIN, ADMIN } = require("~root/constants/userTypes");
+const selectUserTypeById = require("./schemas/queries/selectUserTypeById");
 const postUserSchema = require("./schemas/postUserSchema");
 
 const postUser = async (req, res) => {
@@ -18,6 +20,16 @@ const postUser = async (req, res) => {
         abortEarly: false
       }
     );
+
+    // only super admins may create other administrators
+    const userType = await selectUserTypeById({ userTypeId });
+    if (
+      [SUPER_ADMIN, ADMIN].includes(userType) &&
+      req.user.userType !== SUPER_ADMIN
+    ) {
+      res.sendStatus(403);
+      return;
+    }
 
     const { user } = await createUser({
       firstName,

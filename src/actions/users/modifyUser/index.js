@@ -1,10 +1,17 @@
 const updateUserDetails = require("./queries/updateUserDetails");
 
-const modifyUser = async ({ userId, firstName, lastName, password }) => {
+const modifyUser = async ({
+  userId,
+  firstName,
+  lastName,
+  phoneNumber,
+  password
+}) => {
   const userDetails = await updateUserDetails({
     userId,
     firstName,
     lastName,
+    phoneNumber,
     password
   });
 

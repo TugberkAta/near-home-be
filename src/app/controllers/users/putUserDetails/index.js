@@ -2,18 +2,19 @@ const jwt = require("jsonwebtoken");
 const fetchUserById = require("~root/actions/users/fetchUserById");
 const modifyUser = require("~root/actions/users/modifyUser");
 const handleAPIError = require("~root/utils/handleAPIError");
+const putUserDetailsSchema = require("./schemas/putUserDetailsSchema");
 
 const putUserDetails = async (req, res) => {
   const { userId } = req.user;
-  const { firstName, lastName, password, jobTitle } = req.body;
+  const { firstName, lastName, phoneNumber, password } = req.body;
   try {
-    const { userDetails } = await modifyUser({
-      userId,
-      firstName,
-      lastName,
-      password,
-      jobTitle
-    });
+    // validate returns the trimmed values
+    const details = await putUserDetailsSchema.validate(
+      { firstName, lastName, phoneNumber, password },
+      { abortEarly: false }
+    );
+
+    const { userDetails } = await modifyUser({ userId, ...details });
 
     const { user } = await fetchUserById({
       userId

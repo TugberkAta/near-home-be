@@ -1,11 +1,25 @@
 const { ValidationError } = require("yup");
 const monitoring = require("~root/utils/monitoring");
 const parseYupError = require("~root/utils/parseYupError");
-const { BAD_REQUEST, ERROR } = require("~root/constants/HttpStatusCodes");
+const { ConflictError, NotFoundError } = require("~root/utils/errors");
+const {
+  BAD_REQUEST,
+  CONFLICT,
+  ERROR,
+  NOT_FOUND
+} = require("~root/constants/HttpStatusCodes");
 
 const GENERIC_ERROR_MESSAGE = "API Error";
 
 const handleAPIError = (res, err, statusCode = ERROR) => {
+  if (err instanceof NotFoundError) {
+    res.sendStatus(NOT_FOUND);
+    return;
+  }
+  if (err instanceof ConflictError) {
+    res.status(CONFLICT).send({ code: err.code });
+    return;
+  }
   if (!(err instanceof ValidationError)) {
     monitoring.error(err);
     res.status(statusCode);
